@@ -247,3 +247,40 @@ select {
 
 .objective { font-size: 12px; line-height: 1.4; min-height: 4.2em; color: var(--muted); }
 #left, #right { gap: 14px; }
+
+/* ---- Menú de pausa ---- */
+#pause-menu { display: none; }
+.overlay.paused #pause-menu { display: block; }
+.overlay.paused #restart-btn,
+.overlay.paused #overlay-score { display: none; }
+
+.menu-view { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.menu-view[hidden] { display: none; }
+
+.menu-btn {
+  min-width: 180px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-btn:hover { border-color: var(--accent); }
+.menu-btn:focus { background: var(--accent); color: var(--accent-text); outline: none; }
+
+.level-row { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; }
+.level-row > div { display: flex; align-items: center; gap: 12px; }
+.level-row .menu-btn { min-width: 0; padding: 4px 12px; }
+.level-row small { font-size: 11px; color: var(--muted); }
+
+#start-level {
+  min-width: 2ch;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+}

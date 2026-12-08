@@ -47,7 +47,7 @@
             <li><kbd>↑</kbd><kbd>X</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd><kbd>Esc</kbd> pausa</li>
             <li><kbd>T</kbd> tema</li>
             <li><kbd>C</kbd><kbd>Shift</kbd> reserva</li>
             <li><kbd>1</kbd>–<kbd>5</kbd> habilidad</li>
@@ -62,6 +62,27 @@
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
         <button id="restart-btn">Reiniciar</button>
+
+        <div id="pause-menu">
+          <div class="menu-view menu-main">
+            <button type="button" class="menu-btn" id="resume-btn">Reanudar</button>
+            <button type="button" class="menu-btn" id="menu-restart-btn">Reiniciar</button>
+            <button type="button" class="menu-btn" id="controls-btn">Ver controles</button>
+            <div class="level-row" role="group" aria-label="Nivel inicial">
+              <span class="label">NIVEL INICIAL</span>
+              <div>
+                <button type="button" class="menu-btn" data-step="-1" aria-label="Bajar nivel inicial">◀</button>
+                <output id="start-level" aria-live="polite">1</output>
+                <button type="button" class="menu-btn" data-step="1" aria-label="Subir nivel inicial">▶</button>
+              </div>
+              <small>Se aplica en la próxima partida</small>
+            </div>
+          </div>
+          <div class="menu-view menu-controls controls" hidden>
+            <ul></ul>
+            <button type="button" class="menu-btn" id="back-btn">Volver</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -73,6 +94,7 @@
   <script src="powerups.js"></script>
   <script src="abilities.js"></script>
   <script src="challenges.js"></script>
+  <script src="pausemenu.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
