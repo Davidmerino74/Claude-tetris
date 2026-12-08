@@ -349,6 +349,7 @@ function endGame(win = false) {
   overlayTitle.textContent = win ? '¡OBJETIVO CUMPLIDO!' : 'GAME OVER';
   overlayScore.textContent = Hooks.filter('endText', `Puntuación: ${score.toLocaleString()}`);
   overlay.classList.remove('hidden');
+  Hooks.emit('gameover', { win });
 }
 
 function togglePause() {
