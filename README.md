@@ -25,6 +25,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
   - [Tecnologías](#tecnologías)
   - [Estructura del proyecto](#estructura-del-proyecto)
   - [Personalización](#personalización)
+  - [Automatización de issues](#automatización-de-issues)
   - [Licencia](#licencia)
 
 ---
@@ -178,6 +179,17 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
+
+---
+
+## Automatización de issues
+
+Al abrir un issue, o al editar su título o descripción, el workflow `.github/workflows/claude-issue-triage.yml` pide a Claude que:
+
+- Asigne labels de tipo (`bug`, `enhancement`…), área (`area: *`) y prioridad (`priority: *`).
+- Publique un comentario con el diagnóstico (causa probable y propuesta de solución), que se actualiza en cada edición.
+
+Requiere el secret `CLAUDE_CODE_OAUTH_TOKEN`.
 
 ---
 
