@@ -247,3 +247,23 @@ select {
 
 .objective { font-size: 12px; line-height: 1.4; min-height: 4.2em; color: var(--muted); }
 #left, #right { gap: 14px; }
+
+/* ---- Menú de pausa ---- */
+.pause-extra { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.pause-extra[hidden], .pause-btn[hidden], .pause-controls[hidden] { display: none; }
+
+.pause-btn {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pause-btn:hover { border-color: var(--accent); }
+.pause-controls ul { text-align: left; }
+.pause-level { font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.pause-hint { font-size: 11px; color: var(--muted); }
