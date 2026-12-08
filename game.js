@@ -349,6 +349,7 @@ function endGame(win = false) {
   overlayTitle.textContent = win ? '¡OBJETIVO CUMPLIDO!' : 'GAME OVER';
   overlayScore.textContent = Hooks.filter('endText', `Puntuación: ${score.toLocaleString()}`);
   overlay.classList.remove('hidden');
+  Hooks.emit('gameOver', win);
 }
 
 function togglePause() {
@@ -440,6 +441,7 @@ Object.assign(KEYS, {
 });
 
 document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return; // escribiendo el nombre del récord
   if (e.code === 'KeyP') { togglePause(); return; }
   if (e.code === 'KeyT') { toggleTheme(); return; }
   const action = KEYS[e.code];
