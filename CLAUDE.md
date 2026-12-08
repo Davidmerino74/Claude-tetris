@@ -17,14 +17,14 @@ Verificación: manual, en el navegador.
 
 ## Arquitectura
 
-Scripts clásicos (sin módulos) con estado en variables globales. `game.js` es el núcleo; cada funcionalidad extra va en su propio archivo (`specials`, `hold`, `combos`, `powerups`, `abilities`, `challenges`) y `main.js`, cargado el último, llama a `init()`. Las funcionalidades se enganchan con `Hooks.on` / `Hooks.addFilter`, `KEYS`, `POWERS` y `addPanel()`. `init()` sirve también para reiniciar: todo estado nuevo se resetea ahí o en el evento `init`; si debe poder deshacerse, engancharlo a `snapshot` / `restore`.
+Scripts clásicos (sin módulos) con estado en variables globales. `game.js` es el núcleo; cada funcionalidad extra va en su propio archivo (`specials`, `hold`, `combos`, `powerups`, `abilities`, `challenges`, `records`) y `main.js`, cargado el último, llama a `showStart()` (pantalla de inicio; `init()` arranca la partida). Las funcionalidades se enganchan con `Hooks.on` / `Hooks.addFilter`, `KEYS`, `POWERS` y `addPanel()`. `init()` sirve también para reiniciar: todo estado nuevo se resetea ahí o en el evento `init`; si debe poder deshacerse, engancharlo a `snapshot` / `restore`. El fin de partida emite `end`.
 
 - **Índice de tipo 1–14**: el mismo número identifica la pieza en `PIECES`, su color en `COLORS` y el valor de las celdas de `shape` y `board` (`0` = vacía). El índice `0` de ambos arrays es `null`. El 8 es la tuerca (3×3 con centro hueco), 9–11 los pentominós, 12 la 1×1, 13 el power-up y 14 el bloque fijo (solo en `COLORS`). `randomPiece()` solo sortea 1..`BASE_TYPES`; el resto entra por filtros o por la cola.
 - **Ciclo de pieza**: `loop` (gravedad), `softDrop` y `hardDrop` → `lockPiece` → `merge` (o `POWERS`) → `clearLines` → `spawn`. `spawn` detecta el game over.
 - **Colisiones**: todo movimiento se valida con `collide(shape, x, y)` antes de aplicarse (incluidos wall kicks y ghost piece).
 - **Render**: `draw()` repinta el tablero entero en cada frame; `drawNext()` hay que llamarlo al cambiar `queue[0]`.
 - **HUD**: no se actualiza solo; hay que llamar a `updateHUD()` tras cambiar `score`, `lines` o `level`.
-- **Overlay**: un único `#overlay` compartido por pausa y game over, visible u oculto mediante la clase `hidden`.
+- **Overlay**: un único `#overlay` compartido por inicio, pausa y game over, visible u oculto mediante la clase `hidden`.
 
 ## Sincronización entre archivos
 
