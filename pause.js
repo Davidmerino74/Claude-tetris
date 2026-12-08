@@ -57,7 +57,7 @@ Hooks.on('pause', isPaused => {
   overlay.classList.add('paused');
   pauseButton('resume').focus();
 });
-Hooks.on('end', closePauseMenu);
+Hooks.on('gameOver', closePauseMenu);
 Hooks.on('init', () => {
   gameLevel = startLevel;
   closePauseMenu();

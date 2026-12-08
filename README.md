@@ -50,6 +50,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Power-ups** (cada 5 líneas): Bomba (3×3), Rayo (fila y columna), Tinte (elimina un color), Gravedad (compacta huecos) y Congelar (5 s sin caída).
 - **Habilidades**: cada línea carga un 20 % de energía; llena, elige ver 5 siguientes, cambiar pieza, ralentizar, deshacer o reserva extra.
 - **Modos**: Clásico, Contrarreloj (40 líneas en 2 min), Marea (filas que suben), Bloques fijos, Invisible y Giro inverso.
+- **Récords locales**: top 5 con nombre en `localStorage`, mejor combo (limpiezas seguidas) y máximo de líneas; visibles en la pantalla de inicio y en el Game Over, con botón para borrarlos.
 
 ---
 
@@ -110,7 +111,7 @@ Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**. En pausa (`pause.js`) muestra un menú: reanudar, reiniciar, ver controles y elegir el nivel inicial (1–10) de la próxima partida.
+- Un overlay para la pantalla de inicio y los estados **PAUSA** y **GAME OVER**. En pausa (`pause.js`) muestra un menú: reanudar, reiniciar, ver controles y elegir el nivel inicial (1–10) de la próxima partida.
 
 ### 2. `style.css`
 
@@ -177,6 +178,8 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── powerups.js     # Power-ups
 ├── abilities.js    # Habilidades cargables
 ├── challenges.js   # Modos de desafío
+├── records.js      # Récords locales y pantalla de inicio
+├── pause.js        # Menú de pausa
 ├── main.js         # Arranque (se carga el último)
 └── README.md
 ```

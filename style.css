@@ -283,3 +283,33 @@ select {
 
 .objective { font-size: 12px; line-height: 1.4; min-height: 4.2em; color: var(--muted); }
 #left, #right { gap: 14px; }
+
+/* ---- Récords ---- */
+#overlay-records { display: flex; flex-direction: column; gap: 10px; align-items: center; font-size: 12px; }
+#overlay-records:empty { display: none; }
+#overlay-records table { border-collapse: collapse; font-family: 'Courier New', Courier, monospace; background: var(--surface); }
+#overlay-records th, #overlay-records td { padding: 4px 8px; border: 1px solid var(--border); }
+#overlay-records th { color: var(--label); }
+#overlay-records tr.highlight { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+#overlay-records input {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 6px;
+  text-align: center;
+  font-family: inherit;
+}
+.new-record { color: var(--accent); font-weight: 800; letter-spacing: 2px; }
+.reset-records {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.reset-records:hover { color: var(--danger); border-color: var(--danger); }
+.top-badge { font-size: 12px; font-weight: 700; color: var(--accent); }
+.top-badge.hidden { display: none; }
