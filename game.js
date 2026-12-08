@@ -82,6 +82,7 @@ let gridColor = '#22222e';
 
 let board, current, queue, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let lastRotate, placed;
+let startLevel; // nivel con el que empezó la partida en curso
 
 function addPanel(side, html) {
   const section = document.createElement('div');
@@ -164,6 +165,11 @@ function merge() {
         board[current.y + r][current.x + c] = current.shape[r][c];
 }
 
+// Milisegundos entre caídas para un nivel
+function speedFor(lvl) {
+  return Math.max(100, 1000 - (lvl - 1) * 90);
+}
+
 // Devuelve el número de líneas eliminadas
 function clearLines() {
   let cleared = 0;
@@ -178,8 +184,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += Hooks.filter('points', LINE_SCORES[Math.min(cleared, 4)] * level);
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = startLevel + Math.floor(lines / 10);
+    dropInterval = speedFor(level);
     Hooks.emit('clear', { cleared });
     updateHUD();
   }
@@ -372,6 +378,7 @@ function togglePause() {
     overlayScore.textContent = '';
     overlay.classList.remove('hidden');
   }
+  Hooks.emit('pause', paused);
 }
 
 // Avanza `dt` milisegundos de juego
@@ -424,10 +431,11 @@ function init() {
   queue = [];
   score = 0;
   lines = 0;
-  level = 1;
+  startLevel = Hooks.filter('startLevel', 1);
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = speedFor(level);
   dropAccum = 0;
   lastTime = performance.now();
   Hooks.emit('init');
@@ -450,7 +458,7 @@ Object.assign(KEYS, {
 document.addEventListener('keydown', e => {
   // Sin partida aún, o escribiendo el nombre del récord
   if (!current || e.target.matches('input')) return;
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
   if (e.code === 'KeyT') { toggleTheme(); return; }
   const action = KEYS[e.code];
   if (!action) return;

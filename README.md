@@ -44,7 +44,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Tema oscuro (por defecto) y claro**, con interruptor y preferencia guardada en `localStorage`.
 - **Skins** seleccionables sin reiniciar la partida: Retro, Neon (fondo negro con brillo), Pastel (bordes redondeados) y Pixel art (bloques texturizados); preferencia guardada en `localStorage`.
-- **Pausa** y **Game Over** con opción de reinicio.
+- **Menú de pausa** (`P` o `Esc`): reanudar, reiniciar, ver controles y elegir el nivel inicial (1–15) de la próxima partida; se guarda en `localStorage`. Dentro del menú: `↑`/`↓` para moverse, `←`/`→` para cambiar el nivel y `Enter` o `Espacio` para elegir.
+- **Game Over** con opción de reinicio.
 - **Reserva** (_hold_): guarda o intercambia la pieza, una vez por turno.
 - **Piezas especiales**: `+`, `U` e `Y` de vez en cuando; una pieza 1×1 como premio tras un Tetris.
 - **Combos**: multiplicador hasta x5 por turnos seguidos limpiando líneas; bonus por T-spin, B2B Tetris y Perfect Clear, con textos, destello y sonido.
@@ -94,7 +95,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
-| `P`       | Pausar / reanudar                 |
+| `P` o `Esc` | Abrir / cerrar el menú de pausa |
 | `T`       | Cambiar tema claro / oscuro       |
 | `C` o `Shift` | Reservar pieza                |
 | `1`–`5`   | Usar habilidad (energía llena)    |
@@ -129,7 +130,7 @@ Contiene el núcleo del juego y el sistema de enganches (`Hooks`, `KEYS`, `POWER
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
 - **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
-- **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
+- **Nivel y velocidad**: la partida empieza en el nivel inicial elegido y sube uno cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
 ### Flujo del juego
@@ -181,6 +182,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── abilities.js    # Habilidades cargables
 ├── challenges.js   # Modos de desafío
 ├── records.js      # Récords locales y pantalla de inicio
+├── pausemenu.js    # Menú de pausa
 ├── main.js         # Arranque (se carga el último)
 └── README.md
 ```
@@ -198,7 +200,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
 | `COLORS`       | Paleta de colores por tipo de pieza      | 14 colores            |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
-| `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+| `speedFor()`   | Velocidad de caída en ms según el nivel  | `1000` en el nivel 1  |
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 
