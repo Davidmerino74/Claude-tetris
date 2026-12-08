@@ -63,7 +63,11 @@ jobs:
                - `good first issue` solo si el cambio es pequeño y acotado.
                Aplícalos con `gh issue edit ${{ github.event.issue.number }} --add-label ... --remove-label ...`,
                quitando los de tipo, área o prioridad que ya no apliquen.
-            4. Escribe en el archivo `diagnostico.md` un diagnóstico en español con este formato:
+            4. Escribe en el archivo `diagnostico.md` un diagnóstico en español.
+               Todo lo que comentes debe estar en Markdown compatible con GitHub (GitHub Flavored Markdown):
+               encabezados, listas, `código en línea` y bloques de código con triple acento grave e indicando el lenguaje.
+               El archivo no debe ir envuelto en un bloque de código ni con sangría inicial
+               (la sangría del ejemplo es solo del prompt). Usa este formato:
 
                <!-- claude-triage -->
                ## Diagnóstico automático
