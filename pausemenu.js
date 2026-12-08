@@ -93,6 +93,7 @@ function handleMenuKey(e) {
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.code)) return; // atajos del navegador
   if (PASSTHROUGH_KEYS.includes(e.code)) return;
+  if (e.target.matches('input')) return; // escribiendo el nombre del récord
 
   if (paused && !gameOver) {
     e.preventDefault();
