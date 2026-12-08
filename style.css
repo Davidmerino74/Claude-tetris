@@ -253,3 +253,27 @@ select {
 
 .objective { font-size: 12px; line-height: 1.4; min-height: 4.2em; color: var(--muted); }
 #left, #right { gap: 14px; }
+
+/* ---- Récords ---- */
+.records { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; }
+.records[hidden], .records-form[hidden] { display: none; }
+.records-notice { color: var(--accent); font-weight: 700; }
+.records-notice:empty { display: none; }
+.records table { border-collapse: collapse; font-family: 'Courier New', Courier, monospace; }
+.records th, .records td { padding: 2px 8px; text-align: right; }
+.records th:nth-child(2), .records td:nth-child(2) { text-align: left; }
+.records th { color: var(--label); font-size: 10px; }
+.records tr.new { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+.records-bests .new { color: var(--accent); font-weight: 700; }
+.records-form { display: flex; gap: 6px; }
+.records input, .records button {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font: inherit;
+}
+.records button { cursor: pointer; }
+.records .records-reset { color: var(--danger); }
+.records button:hover { border-color: var(--accent); }

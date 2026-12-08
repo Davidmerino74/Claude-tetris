@@ -100,7 +100,7 @@ Hooks.on('render', c => {
 Hooks.on('hud', () => { comboEl.textContent = `x${multiplier()}`; });
 
 document.addEventListener('keydown', e => {
-  if (e.code !== 'KeyM') return;
+  if (e.code !== 'KeyM' || e.target.matches('input')) return;
   muted = !muted;
   try { localStorage.setItem('tetris-mute', muted ? '1' : '0'); } catch (err) {}
 });
