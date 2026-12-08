@@ -247,3 +247,10 @@ select {
 
 .objective { font-size: 12px; line-height: 1.4; min-height: 4.2em; color: var(--muted); }
 #left, #right { gap: 14px; }
+
+/* ---- Skins: fondo de los canvas (--board-bg lo fija skins.js) ---- */
+[data-skin] #board,
+[data-skin] #next-canvas,
+[data-skin] .panel canvas {
+  background: var(--board-bg, var(--surface));
+}

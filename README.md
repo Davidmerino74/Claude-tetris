@@ -43,6 +43,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Tema oscuro (por defecto) y claro**, con interruptor y preferencia guardada en `localStorage`.
+- **Skins**: Retro (por defecto), Neon (fondo negro con brillo), Pastel (colores suaves y bordes redondeados) y Pixel art (bloques con textura). Se eligen en el selector `ASPECTO`, se aplican sin recargar y se guardan en `localStorage`.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Reserva** (_hold_): guarda o intercambia la pieza, una vez por turno.
 - **Piezas especiales**: `+`, `U` e `Y` de vez en cuando; una pieza 1×1 como premio tras un Tetris.
@@ -177,6 +178,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── powerups.js     # Power-ups
 ├── abilities.js    # Habilidades cargables
 ├── challenges.js   # Modos de desafío
+├── skins.js        # Temas visuales (skins)
 ├── main.js         # Arranque (se carga el último)
 └── README.md
 ```
@@ -195,6 +197,8 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLORS`       | Paleta de colores por tipo de pieza      | 14 colores            |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+
+Para añadir una skin, crea una entrada en `SKINS` (`skins.js`) con `name`, `palette` (mismos índices que `COLORS`), `gridColor`, `background`, `labelColor` y `drawCell(context, px, py, size, color)`.
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 

@@ -80,6 +80,18 @@ const themeBtn = document.getElementById('theme-toggle');
 
 let gridColor = '#22222e';
 
+// Skin activa; esta es la de por defecto (skins.js define las demás y la cambia)
+let activeSkin = {
+  labelColor: '#fff',
+  drawCell(context, px, py, size, color) {
+    context.fillStyle = color;
+    context.fillRect(px + 1, py + 1, size - 2, size - 2);
+    // highlight
+    context.fillStyle = 'rgba(255,255,255,0.12)';
+    context.fillRect(px + 1, py + 1, size - 2, 4);
+  },
+};
+
 let board, current, queue, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let lastRotate, placed;
 
@@ -265,13 +277,9 @@ function drawBlock(context, x, y, colorIndex, size, alpha, label) {
   if (!colorIndex) return;
   const color = COLORS[colorIndex];
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  activeSkin.drawCell(context, x * size, y * size, size, color);
   if (label) {
-    context.fillStyle = '#fff';
+    context.fillStyle = activeSkin.labelColor;
     context.font = `bold ${Math.floor(size * 0.55)}px system-ui`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
@@ -394,12 +402,18 @@ function loop(ts) {
   animId = requestAnimationFrame(loop);
 }
 
+// La rejilla propia de la skin manda sobre la del tema claro/oscuro
+function refreshGridColor() {
+  gridColor = activeSkin.gridColor ||
+    getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || gridColor;
+}
+
 function applyTheme(theme, save) {
   const root = document.documentElement;
   if (theme === 'light') root.dataset.theme = 'light';
   else delete root.dataset.theme;
   themeBtn.textContent = theme === 'light' ? '🌙 Modo oscuro' : '☀️ Modo claro';
-  gridColor = getComputedStyle(root).getPropertyValue('--grid').trim() || gridColor;
+  refreshGridColor();
   if (save) {
     try { localStorage.setItem('theme', theme); } catch (e) {}
   }
