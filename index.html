@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tetris</title>
   <script>
-    // Aplica el tema guardado antes de pintar para evitar parpadeo
+    // Aplica el tema y la skin guardados antes de pintar para evitar parpadeo
     try {
       if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      const skinName = localStorage.getItem('tetris-skin');
+      if (skinName) document.documentElement.dataset.skin = skinName;
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="style.css" />
@@ -67,6 +69,7 @@
   </div>
 
   <script src="game.js"></script>
+  <script src="skins.js"></script>
   <script src="specials.js"></script>
   <script src="hold.js"></script>
   <script src="combos.js"></script>
