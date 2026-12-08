@@ -51,6 +51,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Power-ups** (cada 5 líneas): Bomba (3×3), Rayo (fila y columna), Tinte (elimina un color), Gravedad (compacta huecos) y Congelar (5 s sin caída).
 - **Habilidades**: cada línea carga un 20 % de energía; llena, elige ver 5 siguientes, cambiar pieza, ralentizar, deshacer o reserva extra.
 - **Modos**: Clásico, Contrarreloj (40 líneas en 2 min), Marea (filas que suben), Bloques fijos, Invisible y Giro inverso.
+- **Records locales**: top 5 en `localStorage` con nombre del jugador, siempre visible en el panel izquierdo y en el Game Over (con la puntuación nueva resaltada), mejor combo, máximo de líneas y botón para borrarlos. Es una tabla común a todos los modos.
 
 ---
 
@@ -98,6 +99,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `C` o `Shift` | Reservar pieza                |
 | `1`–`5`   | Usar habilidad (energía llena)    |
 | `M`       | Silenciar sonido                  |
+| `Enter`   | Guardar el nombre en el record (game over) |
 
 ---
 
@@ -179,6 +181,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── abilities.js    # Habilidades cargables
 ├── challenges.js   # Modos de desafío
 ├── pause.js        # Menú de pausa y nivel inicial
+├── records.js      # Tabla de records local
 ├── main.js         # Arranque (se carga el último)
 └── README.md
 ```
