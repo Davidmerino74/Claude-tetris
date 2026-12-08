@@ -37,6 +37,12 @@
   --shadow: rgba(40, 50, 90, 0.25);
 }
 
+/* ---- Skin neon: fondo negro en ambos temas ---- */
+[data-skin="neon"] { --grid: #1c1030; }
+[data-skin="neon"] #board,
+[data-skin="neon"] #next-canvas,
+[data-skin="neon"] .panel canvas { background: #000; }
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;

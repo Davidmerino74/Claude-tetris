@@ -43,6 +43,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Tema oscuro (por defecto) y claro**, con interruptor y preferencia guardada en `localStorage`.
+- **Skins** seleccionables sin reiniciar la partida: Retro, Neon (fondo negro con brillo), Pastel (bordes redondeados) y Pixel art (bloques texturizados); preferencia guardada en `localStorage`.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Reserva** (_hold_): guarda o intercambia la pieza, una vez por turno.
 - **Piezas especiales**: `+`, `U` e `Y` de vez en cuando; una pieza 1×1 como premio tras un Tetris.
@@ -171,6 +172,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (temas oscuro y claro)
 ├── game.js         # Núcleo del Tetris y sistema de enganches
+├── skins.js        # Skins visuales
 ├── specials.js     # Piezas especiales
 ├── hold.js         # Reserva
 ├── combos.js       # Combos, bonus, efectos y sonido
