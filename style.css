@@ -303,3 +303,10 @@ select {
   font: inherit;
   user-select: text;
 }
+
+/* ---- Skins: fondo de los canvas (--board-bg lo fija skins.js) ---- */
+[data-skin] #board,
+[data-skin] #next-canvas,
+[data-skin] .panel canvas {
+  background: var(--board-bg, var(--surface));
+}

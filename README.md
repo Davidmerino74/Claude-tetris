@@ -44,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Tema oscuro (por defecto) y claro**, con interruptor y preferencia guardada en `localStorage`.
 - **Menú de pausa**: reanudar, reiniciar sin recargar, ver controles y elegir el **nivel inicial** (1–10, guardado en `localStorage`; se aplica en la próxima partida). En el modo Giro inverso, empezar en nivel 2 o superior invierte el giro desde el principio.
+- **Skins**: Retro (por defecto), Neon (fondo negro con brillo), Pastel (colores suaves y bordes redondeados) y Pixel art (bloques con textura). Se eligen en el selector `ASPECTO`, se aplican sin recargar y se guardan en `localStorage`.
 - **Game Over** con opción de reinicio.
 - **Reserva** (_hold_): guarda o intercambia la pieza, una vez por turno.
 - **Piezas especiales**: `+`, `U` e `Y` de vez en cuando; una pieza 1×1 como premio tras un Tetris.
@@ -182,6 +183,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── challenges.js   # Modos de desafío
 ├── pause.js        # Menú de pausa y nivel inicial
 ├── records.js      # Tabla de records local
+├── skins.js        # Temas visuales (skins)
 ├── main.js         # Arranque (se carga el último)
 └── README.md
 ```
@@ -200,6 +202,8 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLORS`       | Paleta de colores por tipo de pieza      | 14 colores            |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `speedFor()`   | Milisegundos entre caídas según el nivel | `1000` en el nivel 1  |
+
+Para añadir una skin, crea una entrada en `SKINS` (`skins.js`) con `name`, `palette` (mismos índices que `COLORS`), `gridColor`, `background`, `labelColor` y `drawCell(context, px, py, size, color)`.
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 
