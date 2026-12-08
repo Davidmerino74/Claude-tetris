@@ -91,6 +91,11 @@ function addPanel(side, html) {
   return section;
 }
 
+// Milisegundos entre caídas en el nivel `lv`
+function intervalFor(lv) {
+  return Math.max(100, 1000 - (lv - 1) * 90);
+}
+
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 }
@@ -178,8 +183,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += Hooks.filter('points', LINE_SCORES[Math.min(cleared, 4)] * level);
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = Hooks.filter('level', Math.floor(lines / 10) + 1);
+    dropInterval = intervalFor(level);
     Hooks.emit('clear', { cleared });
     updateHUD();
   }
@@ -349,6 +354,7 @@ function endGame(win = false) {
   overlayTitle.textContent = win ? '¡OBJETIVO CUMPLIDO!' : 'GAME OVER';
   overlayScore.textContent = Hooks.filter('endText', `Puntuación: ${score.toLocaleString()}`);
   overlay.classList.remove('hidden');
+  Hooks.emit('end', win);
 }
 
 function togglePause() {
@@ -364,6 +370,7 @@ function togglePause() {
     overlayScore.textContent = '';
     overlay.classList.remove('hidden');
   }
+  Hooks.emit('pause', paused);
 }
 
 // Avanza `dt` milisegundos de juego
@@ -416,13 +423,13 @@ function init() {
   queue = [];
   score = 0;
   lines = 0;
-  level = 1;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
   dropAccum = 0;
   lastTime = performance.now();
   Hooks.emit('init');
+  level = Hooks.filter('level', 1);
+  dropInterval = intervalFor(level);
   fillQueue();
   overlay.classList.add('hidden');
   spawn();
@@ -440,12 +447,16 @@ Object.assign(KEYS, {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat) togglePause();
+    return;
+  }
   if (e.code === 'KeyT') { toggleTheme(); return; }
   const action = KEYS[e.code];
-  if (!action) return;
+  // En pausa no se anula la tecla: el menú necesita su comportamiento nativo
+  if (!action || paused) return;
   e.preventDefault();
-  if (paused || gameOver) return;
+  if (gameOver || !Hooks.filter('allowKey', true, e)) return;
   action();
   if (!gameOver) updateHUD();
 });
