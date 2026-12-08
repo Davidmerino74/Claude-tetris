@@ -19,7 +19,7 @@ Verificación: manual, en el navegador.
 
 Toda la lógica está en `game.js`: script clásico (sin módulos) con estado en variables globales. Lee los elementos del DOM por `id` al cargar y llama a `init()` al final; `init()` sirve también para reiniciar, así que todo estado nuevo debe resetearse ahí.
 
-- **Índice de tipo 1–7**: el mismo número identifica la pieza en `PIECES`, su color en `COLORS` y el valor de las celdas de `shape` y `board` (`0` = vacía). El índice `0` de ambos arrays es `null`. Añadir una pieza implica además cambiar el `7` fijo de `randomPiece()`.
+- **Índice de tipo 1–8**: el mismo número identifica la pieza en `PIECES`, su color en `COLORS` y el valor de las celdas de `shape` y `board` (`0` = vacía). El índice `0` de ambos arrays es `null`. El 8 es la tuerca (3×3 con centro hueco). `randomPiece()` usa `PIECES.length - 1`, así que añadir una pieza solo requiere ampliar ambos arrays.
 - **Ciclo de pieza**: `loop` (gravedad), `softDrop` y `hardDrop` → `lockPiece` → `merge` → `clearLines` → `spawn`. `spawn` detecta el game over.
 - **Colisiones**: todo movimiento se valida con `collide(shape, x, y)` antes de aplicarse (incluidos wall kicks y ghost piece).
 - **Render**: `draw()` repinta el tablero entero en cada frame; `drawNext()` solo se llama desde `spawn`.
