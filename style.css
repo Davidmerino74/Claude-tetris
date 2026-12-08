@@ -281,6 +281,11 @@ select {
   font-family: inherit;
 }
 
+/* ---- Skin Neon: fondo negro en tablero y previews, con ambos temas ---- */
+[data-skin="neon"] #board,
+[data-skin="neon"] .panel canvas { background: #000; }
+[data-skin="neon"] #board { box-shadow: 0 0 40px rgba(0, 240, 255, 0.35); }
+
 .objective { font-size: 12px; line-height: 1.4; min-height: 4.2em; color: var(--muted); }
 #left, #right { gap: 14px; }
 

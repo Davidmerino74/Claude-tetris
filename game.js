@@ -79,6 +79,8 @@ const restartBtn = document.getElementById('restart-btn');
 const themeBtn = document.getElementById('theme-toggle');
 
 let gridColor = '#22222e';
+// Skin activa: paleta, pintado de cada bloque, rejilla y etiqueta (skins.js la cambia)
+let skin = { colors: COLORS, paint: paintRetro, grid: null, label: '#fff' };
 
 let board, current, queue, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let lastRotate, placed;
@@ -266,17 +268,20 @@ function updateHUD() {
   Hooks.emit('hud');
 }
 
-function drawBlock(context, x, y, colorIndex, size, alpha, label) {
-  if (!colorIndex) return;
-  const color = COLORS[colorIndex];
-  context.globalAlpha = alpha ?? 1;
+function paintRetro(context, px, py, size, color) {
   context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+  context.fillRect(px + 1, py + 1, size - 2, size - 2);
   // highlight
   context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  context.fillRect(px + 1, py + 1, size - 2, 4);
+}
+
+function drawBlock(context, x, y, colorIndex, size, alpha, label) {
+  if (!colorIndex) return;
+  context.globalAlpha = alpha ?? 1;
+  skin.paint(context, x * size, y * size, size, skin.colors[colorIndex]);
   if (label) {
-    context.fillStyle = '#fff';
+    context.fillStyle = skin.label;
     context.font = `bold ${Math.floor(size * 0.55)}px system-ui`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
@@ -286,7 +291,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha, label) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = gridColor;
+  ctx.strokeStyle = skin.grid || gridColor;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
