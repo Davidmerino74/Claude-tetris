@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Proyecto
 
-Tetris en JavaScript vanilla (ES6+), HTML5 Canvas y CSS. Sin dependencias, `package.json`, build, linter ni tests. No introducirlos salvo petición expresa. Texto de UI, comentarios y README en español (las etiquetas del panel `SCORE`/`LINES`/`LEVEL`/`NEXT` están en inglés).
+Tetris en JavaScript vanilla (ES6+), HTML5 Canvas y CSS. Sin dependencias, `package.json`, build, linter ni tests. No introducirlos salvo petición expresa. Texto de UI, comentarios y README en español (las etiquetas del panel `SCORE`/`LINES`/`LEVEL`/`NEXT`/`HOLD`/`COMBO` están en inglés).
 
 ## Ejecutar
 
@@ -17,17 +17,17 @@ Verificación: manual, en el navegador.
 
 ## Arquitectura
 
-Toda la lógica está en `game.js`: script clásico (sin módulos) con estado en variables globales. Lee los elementos del DOM por `id` al cargar y llama a `init()` al final; `init()` sirve también para reiniciar, así que todo estado nuevo debe resetearse ahí.
+Scripts clásicos (sin módulos) con estado en variables globales. `game.js` es el núcleo; cada funcionalidad extra va en su propio archivo (`specials`, `hold`, `combos`, `powerups`, `abilities`, `challenges`) y `main.js`, cargado el último, llama a `init()`. Las funcionalidades se enganchan con `Hooks.on` / `Hooks.addFilter`, `KEYS`, `POWERS` y `addPanel()`. `init()` sirve también para reiniciar: todo estado nuevo se resetea ahí o en el evento `init`; si debe poder deshacerse, engancharlo a `snapshot` / `restore`.
 
-- **Índice de tipo 1–8**: el mismo número identifica la pieza en `PIECES`, su color en `COLORS` y el valor de las celdas de `shape` y `board` (`0` = vacía). El índice `0` de ambos arrays es `null`. El 8 es la tuerca (3×3 con centro hueco). `randomPiece()` usa `PIECES.length - 1`, así que añadir una pieza solo requiere ampliar ambos arrays.
-- **Ciclo de pieza**: `loop` (gravedad), `softDrop` y `hardDrop` → `lockPiece` → `merge` → `clearLines` → `spawn`. `spawn` detecta el game over.
+- **Índice de tipo 1–14**: el mismo número identifica la pieza en `PIECES`, su color en `COLORS` y el valor de las celdas de `shape` y `board` (`0` = vacía). El índice `0` de ambos arrays es `null`. El 8 es la tuerca (3×3 con centro hueco), 9–11 los pentominós, 12 la 1×1, 13 el power-up y 14 el bloque fijo (solo en `COLORS`). `randomPiece()` solo sortea 1..`BASE_TYPES`; el resto entra por filtros o por la cola.
+- **Ciclo de pieza**: `loop` (gravedad), `softDrop` y `hardDrop` → `lockPiece` → `merge` (o `POWERS`) → `clearLines` → `spawn`. `spawn` detecta el game over.
 - **Colisiones**: todo movimiento se valida con `collide(shape, x, y)` antes de aplicarse (incluidos wall kicks y ghost piece).
-- **Render**: `draw()` repinta el tablero entero en cada frame; `drawNext()` solo se llama desde `spawn`.
+- **Render**: `draw()` repinta el tablero entero en cada frame; `drawNext()` hay que llamarlo al cambiar `queue[0]`.
 - **HUD**: no se actualiza solo; hay que llamar a `updateHUD()` tras cambiar `score`, `lines` o `level`.
 - **Overlay**: un único `#overlay` compartido por pausa y game over, visible u oculto mediante la clase `hidden`.
 
 ## Sincronización entre archivos
 
 - Cambiar `COLS`, `ROWS` o `BLOCK` obliga a ajustar `width`/`height` de `<canvas id="board">` en `index.html`.
-- `drawNext()` asume rejilla de 4×4 celdas de 30 px (`#next-canvas` 120×120).
-- Los controles están descritos en tres sitios: listener `keydown` (`game.js`), panel de `index.html` y tabla del README.
+- `drawNext()` centra la pieza con celdas de 24 px en `#next-canvas` (120×120).
+- Los controles están descritos en tres sitios: `KEYS` y listeners `keydown` (`.js`), panel de `index.html` y tabla del README.

@@ -44,6 +44,12 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Tema oscuro (por defecto) y claro**, con interruptor y preferencia guardada en `localStorage`.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Reserva** (_hold_): guarda o intercambia la pieza, una vez por turno.
+- **Piezas especiales**: `+`, `U` e `Y` de vez en cuando; una pieza 1×1 como premio tras un Tetris.
+- **Combos**: multiplicador hasta x5 por turnos seguidos limpiando líneas; bonus por T-spin, B2B Tetris y Perfect Clear, con textos, destello y sonido.
+- **Power-ups** (cada 5 líneas): Bomba (3×3), Rayo (fila y columna), Tinte (elimina un color), Gravedad (compacta huecos) y Congelar (5 s sin caída).
+- **Habilidades**: cada línea carga un 20 % de energía; llena, elige ver 5 siguientes, cambiar pieza, ralentizar, deshacer o reserva extra.
+- **Modos**: Clásico, Contrarreloj (40 líneas en 2 min), Marea (filas que suben), Bloques fijos, Invisible y Giro inverso.
 
 ---
 
@@ -88,12 +94,15 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 | `T`       | Cambiar tema claro / oscuro       |
+| `C` o `Shift` | Reservar pieza                |
+| `1`–`5`   | Usar habilidad (energía llena)    |
+| `M`       | Silenciar sonido                  |
 
 ---
 
 ## Cómo funciona
 
-El juego se compone de tres archivos que cooperan:
+El juego se compone del núcleo (`index.html`, `style.css`, `game.js`) y un archivo por funcionalidad extra:
 
 ### 1. `index.html`
 
@@ -109,9 +118,9 @@ Aporta el aspecto visual con estética _dark / retro arcade_: colores definidos 
 
 ### 3. `game.js`
 
-Contiene toda la lógica del juego. A grandes rasgos:
+Contiene el núcleo del juego y el sistema de enganches (`Hooks`, `KEYS`, `POWERS`, `addPanel`). A grandes rasgos:
 
-- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color (1–8) que identifica la pieza.
+- **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color (1–14) que identifica la pieza.
 - **Piezas**: definidas como matrices cuadradas. Para rotar se calcula la transposición + reverso de filas (`rotateCW`).
 - **Detección de colisiones** (`collide`): comprueba que ninguna celda de la pieza salga del tablero ni se solape con bloques ya fijados.
 - **Wall kicks** (`tryRotate`): si la rotación choca, intenta desplazar la pieza ±1 y ±2 columnas antes de descartar el giro.
@@ -126,8 +135,8 @@ Contiene toda la lógica del juego. A grandes rasgos:
 ```
 init()
   ├─ createBoard()                  → matriz vacía
-  ├─ next = randomPiece()
-  ├─ spawn()                        → mueve next a current y genera nueva next
+  ├─ fillQueue()                    → cola de 5 piezas
+  ├─ spawn()                        → saca la primera de la cola
   └─ requestAnimationFrame(loop)
         ↓
    loop(timestamp)
@@ -161,7 +170,14 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (temas oscuro y claro)
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── game.js         # Núcleo del Tetris y sistema de enganches
+├── specials.js     # Piezas especiales
+├── hold.js         # Reserva
+├── combos.js       # Combos, bonus, efectos y sonido
+├── powerups.js     # Power-ups
+├── abilities.js    # Habilidades cargables
+├── challenges.js   # Modos de desafío
+├── main.js         # Arranque (se carga el último)
 └── README.md
 ```
 
@@ -176,7 +192,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
+| `COLORS`       | Paleta de colores por tipo de pieza      | 14 colores            |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 

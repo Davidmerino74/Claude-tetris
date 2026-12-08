@@ -17,9 +17,11 @@
   <h1 class="game-title">TETRIS</h1>
   <div class="wrapper">
     <div class="game-container">
+      <aside class="panel" id="left"></aside>
+
       <canvas id="board" width="300" height="600"></canvas>
 
-      <aside class="panel">
+      <aside class="panel" id="right">
         <div class="panel-section">
           <span class="label">SCORE</span>
           <span class="value" id="score">0</span>
@@ -42,11 +44,14 @@
           <span class="label">CONTROLS</span>
           <ul>
             <li><kbd>←</kbd><kbd>→</kbd> mover</li>
-            <li><kbd>↑</kbd> rotar</li>
+            <li><kbd>↑</kbd><kbd>X</kbd> rotar</li>
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
             <li><kbd>P</kbd> pausa</li>
             <li><kbd>T</kbd> tema</li>
+            <li><kbd>C</kbd><kbd>Shift</kbd> reserva</li>
+            <li><kbd>1</kbd>–<kbd>5</kbd> habilidad</li>
+            <li><kbd>M</kbd> sonido</li>
           </ul>
         </div>
       </aside>
@@ -62,5 +67,12 @@
   </div>
 
   <script src="game.js"></script>
+  <script src="specials.js"></script>
+  <script src="hold.js"></script>
+  <script src="combos.js"></script>
+  <script src="powerups.js"></script>
+  <script src="abilities.js"></script>
+  <script src="challenges.js"></script>
+  <script src="main.js"></script>
 </body>
 </html>

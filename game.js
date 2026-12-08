@@ -1,5 +1,8 @@
 'use strict';
 
+// Núcleo del Tetris. Las funcionalidades extra viven en archivos aparte y se
+// enganchan mediante Hooks, KEYS, POWERS y addPanel(); main.js arranca la partida.
+
 const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
@@ -14,6 +17,12 @@ const COLORS = [
   '#90caf9', // J - azul pálido
   '#ffb74d', // L - orange
   '#90a4ae', // Tuerca - gris acero
+  '#f06292', // + - rosa
+  '#4db6ac', // U - turquesa
+  '#aed581', // Y - lima
+  '#fff176', // 1×1 - recompensa
+  '#7e57c2', // Power-up
+  '#6d6875', // Bloque fijo
 ];
 
 const PIECES = [
@@ -26,9 +35,35 @@ const PIECES = [
   [[6,0,0],[6,6,6],[0,0,0]],                  // J
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
   [[8,8,8],[8,0,8],[8,8,8]],                  // Tuerca (3×3 con hueco central)
+  [[0,9,0],[9,9,9],[0,9,0]],                  // + (pentominó)
+  [[10,0,10],[10,10,10],[0,0,0]],             // U (pentominó)
+  [[0,0,0,0],[11,11,11,11],[0,11,0,0],[0,0,0,0]], // Y (pentominó)
+  [[12]],                                     // 1×1
+  [[13]],                                     // Power-up
 ];
 
+const BASE_TYPES = 8;   // tipos 1..8: salen siempre al azar
+const SINGLE_TYPE = 12;
+const POWER_TYPE = 13;
+const FIXED_TYPE = 14;  // bloque pre-colocado: solo existe en el tablero
+
 const LINE_SCORES = [0, 100, 300, 500, 800];
+const QUEUE_SIZE = 5;
+
+// ---- Sistema de enganches ----
+const Hooks = {
+  events: {},
+  filters: {},
+  on(name, fn) { (this.events[name] ||= []).push(fn); },
+  emit(name, ...args) { (this.events[name] || []).forEach(fn => fn(...args)); },
+  addFilter(name, fn) { (this.filters[name] ||= []).push(fn); },
+  filter(name, value, ...args) {
+    return (this.filters[name] || []).reduce((v, fn) => fn(v, ...args), value);
+  },
+};
+
+const KEYS = {};   // e.code -> función
+const POWERS = {}; // nombre -> efecto(x, y)
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
@@ -45,16 +80,37 @@ const themeBtn = document.getElementById('theme-toggle');
 
 let gridColor = '#22222e';
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let board, current, queue, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let lastRotate, placed;
+
+function addPanel(side, html) {
+  const section = document.createElement('div');
+  section.className = 'panel-section';
+  section.innerHTML = html;
+  document.getElementById(side).appendChild(section);
+  return section;
+}
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 }
 
+// Plantilla de pieza (sin posición): es lo que se guarda en la cola y en la reserva
+function makePiece(type, power) {
+  return { type, power, shape: PIECES[type].map(row => [...row]) };
+}
+
 function randomPiece() {
-  const type = Math.floor(Math.random() * (PIECES.length - 1)) + 1;
-  const shape = PIECES[type].map(row => [...row]);
-  return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
+  const type = Math.floor(Math.random() * BASE_TYPES) + 1;
+  return Hooks.filter('piece', makePiece(type));
+}
+
+// Copia jugable de una plantilla, centrada arriba
+function placePiece({ type, power }) {
+  const piece = makePiece(type, power);
+  piece.x = Math.floor(COLS / 2) - Math.floor(piece.shape[0].length / 2);
+  piece.y = 0;
+  return piece;
 }
 
 function collide(shape, ox, oy) {
@@ -80,14 +136,24 @@ function rotateCW(shape) {
 }
 
 function tryRotate() {
-  const rotated = rotateCW(current.shape);
+  let rotated = rotateCW(current.shape);
+  // Giro inverso: tres giros horarios equivalen a uno antihorario
+  if (Hooks.filter('rotateDir', 1) === -1) rotated = rotateCW(rotateCW(rotated));
   const kicks = [0, -1, 1, -2, 2];
   for (const kick of kicks) {
     if (!collide(rotated, current.x + kick, current.y)) {
       current.shape = rotated;
       current.x += kick;
+      lastRotate = true;
       return;
     }
+  }
+}
+
+function move(dx) {
+  if (!collide(current.shape, current.x + dx, current.y)) {
+    current.x += dx;
+    lastRotate = false;
   }
 }
 
@@ -98,6 +164,7 @@ function merge() {
         board[current.y + r][current.x + c] = current.shape[r][c];
 }
 
+// Devuelve el número de líneas eliminadas
 function clearLines() {
   let cleared = 0;
   for (let r = ROWS - 1; r >= 0; r--) {
@@ -110,11 +177,13 @@ function clearLines() {
   }
   if (cleared) {
     lines += cleared;
-    score += (LINE_SCORES[cleared] || 0) * level;
+    score += Hooks.filter('points', LINE_SCORES[Math.min(cleared, 4)] * level);
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    Hooks.emit('clear', { cleared });
     updateHUD();
   }
+  return cleared;
 }
 
 function ghostY() {
@@ -125,6 +194,7 @@ function ghostY() {
 
 function hardDrop() {
   const gy = ghostY();
+  if (gy !== current.y) lastRotate = false;
   score += (gy - current.y) * 2;
   current.y = gy;
   lockPiece();
@@ -133,6 +203,7 @@ function hardDrop() {
 function softDrop() {
   if (!collide(current.shape, current.x, current.y + 1)) {
     current.y++;
+    lastRotate = false;
     score += 1;
     updateHUD();
   } else {
@@ -140,15 +211,43 @@ function softDrop() {
   }
 }
 
-function lockPiece() {
-  merge();
-  clearLines();
-  spawn();
+// T-spin: T recién girada con 3 o más esquinas de su caja ocupadas
+function isTSpin() {
+  if (current.type !== 3 || !lastRotate) return false;
+  const filled = ([dx, dy]) => {
+    const x = current.x + dx, y = current.y + dy;
+    return x < 0 || x >= COLS || y >= ROWS || (y >= 0 && board[y][x] !== 0);
+  };
+  return [[0, 0], [2, 0], [0, 2], [2, 2]].filter(filled).length >= 3;
 }
 
-function spawn() {
-  current = next;
-  next = randomPiece();
+function lockPiece() {
+  Hooks.emit('beforeLock');
+  const tspin = isTSpin();
+  placed = true; // ya asentada: no dibujarla hasta la siguiente
+  if (current.power) {
+    POWERS[current.power](current.x, current.y);
+  } else {
+    merge();
+  }
+  const cleared = clearLines();
+  Hooks.emit('locked', { cleared, tspin });
+  if (!gameOver) spawn();
+}
+
+function fillQueue() {
+  while (queue.length < QUEUE_SIZE) queue.push(randomPiece());
+}
+
+// Pone en juego `template` (o la primera pieza de la cola)
+function spawn(template) {
+  const fromQueue = !template;
+  current = placePiece(template || queue.shift());
+  lastRotate = false;
+  placed = false;
+  dropAccum = 0;
+  fillQueue();
+  Hooks.emit('spawn', fromQueue);
   if (collide(current.shape, current.x, current.y)) {
     endGame();
   }
@@ -159,9 +258,10 @@ function updateHUD() {
   scoreEl.textContent = score.toLocaleString();
   linesEl.textContent = lines;
   levelEl.textContent = level;
+  Hooks.emit('hud');
 }
 
-function drawBlock(context, x, y, colorIndex, size, alpha) {
+function drawBlock(context, x, y, colorIndex, size, alpha, label) {
   if (!colorIndex) return;
   const color = COLORS[colorIndex];
   context.globalAlpha = alpha ?? 1;
@@ -170,6 +270,13 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
   // highlight
   context.fillStyle = 'rgba(255,255,255,0.12)';
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  if (label) {
+    context.fillStyle = '#fff';
+    context.font = `bold ${Math.floor(size * 0.55)}px system-ui`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(label, x * size + size / 2, y * size + size / 2);
+  }
   context.globalAlpha = 1;
 }
 
@@ -190,44 +297,57 @@ function drawGrid() {
   }
 }
 
+function pieceLabel(piece) {
+  return piece.power ? Hooks.filter('powerLabel', '?', piece.power) : undefined;
+}
+
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawGrid();
 
   // board
-  for (let r = 0; r < ROWS; r++)
-    for (let c = 0; c < COLS; c++)
-      drawBlock(ctx, c, r, board[r][c], BLOCK);
+  if (Hooks.filter('showBoard', true)) {
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++)
+        drawBlock(ctx, c, r, board[r][c], BLOCK);
+  }
 
-  // ghost
+  if (!placed) drawActive();
+  Hooks.emit('render', ctx);
+}
+
+function drawActive() {
   const gy = ghostY();
-  for (let r = 0; r < current.shape.length; r++)
-    for (let c = 0; c < current.shape[r].length; c++)
-      if (current.shape[r][c])
-        drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2);
+  const label = pieceLabel(current);
+  const paint = (oy, alpha) => current.shape.forEach((row, r) =>
+    row.forEach((v, c) => drawBlock(ctx, current.x + c, oy + r, v, BLOCK, alpha, label)));
+  paint(gy, 0.2);       // ghost
+  paint(current.y, 1);  // pieza actual
+}
 
-  // current piece
-  for (let r = 0; r < current.shape.length; r++)
-    for (let c = 0; c < current.shape[r].length; c++)
-      drawBlock(ctx, current.x + c, current.y + r, current.shape[r][c], BLOCK);
+// Dibuja las celdas ocupadas de una plantilla centradas en (cx, cy) píxeles
+function drawPreview(context, piece, cx, cy, size, alpha) {
+  const cells = [];
+  piece.shape.forEach((row, r) => row.forEach((v, c) => { if (v) cells.push([c, r, v]); }));
+  const xs = cells.map(c => c[0]);
+  const ys = cells.map(c => c[1]);
+  const ox = cx / size - (Math.min(...xs) + Math.max(...xs) + 1) / 2;
+  const oy = cy / size - (Math.min(...ys) + Math.max(...ys) + 1) / 2;
+  cells.forEach(([c, r, v]) => drawBlock(context, ox + c, oy + r, v, size, alpha, pieceLabel(piece)));
 }
 
 function drawNext() {
-  const NB = 30;
   nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-  const shape = next.shape;
-  const offX = Math.floor((4 - shape[0].length) / 2);
-  const offY = Math.floor((4 - shape.length) / 2);
-  for (let r = 0; r < shape.length; r++)
-    for (let c = 0; c < shape[r].length; c++)
-      drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
+  drawPreview(nextCtx, queue[0], nextCanvas.width / 2, nextCanvas.height / 2, 24);
 }
 
-function endGame() {
+function endGame(win = false) {
+  if (gameOver) return;
   gameOver = true;
   cancelAnimationFrame(animId);
-  overlayTitle.textContent = 'GAME OVER';
-  overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  draw();
+  overlayTitle.textContent = win ? '¡OBJETIVO CUMPLIDO!' : 'GAME OVER';
+  overlayScore.textContent = Hooks.filter('endText', `Puntuación: ${score.toLocaleString()}`);
   overlay.classList.remove('hidden');
 }
 
@@ -235,8 +355,9 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    overlay.classList.add('hidden');
     lastTime = performance.now();
-    loop(lastTime);
+    animId = requestAnimationFrame(loop);
   } else {
     cancelAnimationFrame(animId);
     overlayTitle.textContent = 'PAUSA';
@@ -245,18 +366,28 @@ function togglePause() {
   }
 }
 
-function loop(ts) {
-  const dt = ts - lastTime;
-  lastTime = ts;
+// Avanza `dt` milisegundos de juego
+function step(dt) {
+  Hooks.emit('update', dt);
+  if (gameOver) return;
+  const interval = Hooks.filter('interval', dropInterval);
+  if (interval === Infinity) return;
   dropAccum += dt;
-  if (dropAccum >= dropInterval) {
+  if (dropAccum >= interval) {
     dropAccum = 0;
     if (!collide(current.shape, current.x, current.y + 1)) {
       current.y++;
+      lastRotate = false;
     } else {
       lockPiece();
     }
   }
+}
+
+function loop(ts) {
+  const dt = Math.max(0, ts - lastTime);
+  lastTime = ts;
+  step(dt);
   // endGame() no puede cancelar el frame en curso: hay que cortar el bucle aquí
   if (gameOver) return;
   draw();
@@ -280,7 +411,9 @@ function toggleTheme() {
 }
 
 function init() {
+  cancelAnimationFrame(animId);
   board = createBoard();
+  queue = [];
   score = 0;
   lines = 0;
   level = 1;
@@ -289,41 +422,38 @@ function init() {
   dropInterval = 1000;
   dropAccum = 0;
   lastTime = performance.now();
-  next = randomPiece();
+  Hooks.emit('init');
+  fillQueue();
+  overlay.classList.add('hidden');
   spawn();
   updateHUD();
-  overlay.classList.add('hidden');
-  cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
+
+Object.assign(KEYS, {
+  ArrowLeft: () => move(-1),
+  ArrowRight: () => move(1),
+  ArrowDown: softDrop,
+  ArrowUp: tryRotate,
+  KeyX: tryRotate,
+  Space: hardDrop,
+});
 
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { togglePause(); return; }
   if (e.code === 'KeyT') { toggleTheme(); return; }
+  const action = KEYS[e.code];
+  if (!action) return;
+  e.preventDefault();
   if (paused || gameOver) return;
-  switch (e.code) {
-    case 'ArrowLeft':
-      if (!collide(current.shape, current.x - 1, current.y)) current.x--;
-      break;
-    case 'ArrowRight':
-      if (!collide(current.shape, current.x + 1, current.y)) current.x++;
-      break;
-    case 'ArrowDown':
-      softDrop();
-      break;
-    case 'ArrowUp':
-    case 'KeyX':
-      tryRotate();
-      break;
-    case 'Space':
-      e.preventDefault();
-      hardDrop();
-      break;
-  }
-  updateHUD();
+  action();
+  if (!gameOver) updateHUD();
 });
 
-restartBtn.addEventListener('click', init);
+restartBtn.addEventListener('click', () => {
+  restartBtn.blur(); // evita que Space vuelva a activar el botón
+  init();
+});
 themeBtn.addEventListener('click', () => {
   toggleTheme();
   themeBtn.blur(); // evita que Space/Enter vuelvan a activar el botón
@@ -331,5 +461,3 @@ themeBtn.addEventListener('click', () => {
 
 // El tema no se reinicia con init(): se aplica una sola vez al cargar
 applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', false);
-
-init();
