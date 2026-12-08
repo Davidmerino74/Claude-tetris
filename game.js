@@ -261,20 +261,27 @@ function updateHUD() {
   Hooks.emit('hud');
 }
 
-function drawBlock(context, x, y, colorIndex, size, alpha, label) {
-  if (!colorIndex) return;
-  const color = COLORS[colorIndex];
-  context.globalAlpha = alpha ?? 1;
+// Pinta una celda en píxeles; skins.js la sustituye según el skin activo
+let paintBlock = (context, px, py, size, color) => {
   context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+  context.fillRect(px + 1, py + 1, size - 2, size - 2);
   // highlight
   context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  context.fillRect(px + 1, py + 1, size - 2, 4);
+};
+
+function drawBlock(context, x, y, colorIndex, size, alpha, label) {
+  if (!colorIndex) return;
+  context.globalAlpha = alpha ?? 1;
+  paintBlock(context, x * size, y * size, size, COLORS[colorIndex]);
   if (label) {
     context.fillStyle = '#fff';
     context.font = `bold ${Math.floor(size * 0.55)}px system-ui`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
+    context.strokeStyle = 'rgba(0,0,0,0.6)';
+    context.lineWidth = 3;
+    context.strokeText(label, x * size + size / 2, y * size + size / 2);
     context.fillText(label, x * size + size / 2, y * size + size / 2);
   }
   context.globalAlpha = 1;
